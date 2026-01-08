@@ -29,8 +29,6 @@ export default function MoyaCard({ moya, index, isOwnPost, onEdit, onDelete, onD
         animate={focused ? { scale: 1.0, rotate: 0 } : "animate"}
         whileHover="hover"
         transition={{ type: "spring", stiffness: 160, damping: 18, delay: index * 0.05 }}
-        onMouseEnter={() => setIsAngry(true)}
-        onMouseLeave={() => setIsAngry(false)}
         onDoubleClick={onDoubleClick}
         style={{
           cursor: "pointer",
