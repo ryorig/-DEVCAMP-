@@ -1,7 +1,5 @@
-import { useState } from "react";
 import { motion } from "framer-motion";
 import { Edit3, Trash2 } from "lucide-react";
-import Eye from "./Eye";
 import type { MoyaPost } from "../lib/supabase";
 
 interface MoyaCardProps {
@@ -15,27 +13,6 @@ interface MoyaCardProps {
 }
 
 export default function MoyaCard({ moya, index, isOwnPost, onEdit, onDelete, onDoubleClick, focused = false }: MoyaCardProps) {
-  const [isAngry, setIsAngry] = useState(false);
-  
-
-  // タグ・カテゴリによる色・形設定例
-  const tagColorMap: { [key: string]: string } = {
-    fun: "#3498db",
-    serious: "#e74c3c",
-    default: "#2ecc71",
-  };
-  const tagShapeMap: { [key: string]: "circle" | "ellipse" | "diamond" } = {
-    fun: "circle",
-    serious: "diamond",
-    default: "ellipse",
-  };
-  const tag = (moya.tag || "");
-  const feeling = (moya.feeling || tag.split("|").find(t => t.startsWith("気持ち:"))?.split(":")[1] || "");
-  const kind = (moya.kind || tag.split("|").find(t => t.startsWith("種類:"))?.split(":")[1] || "");
-  const colorSeed = feeling || kind || "default";
-  const tagLower = colorSeed.toLowerCase();
-  const eyeColor = tagColorMap[tagLower] || tagColorMap["default"];
-  const eyeShape = tagShapeMap[tagLower] || tagShapeMap["default"];
 
   const cardVariants = {
     initial: { scale: 0, rotate: -10 },
@@ -55,16 +32,37 @@ export default function MoyaCard({ moya, index, isOwnPost, onEdit, onDelete, onD
         onMouseEnter={() => setIsAngry(true)}
         onMouseLeave={() => setIsAngry(false)}
         onDoubleClick={onDoubleClick}
-        style={{ cursor: "pointer", borderRadius: 12, boxShadow: focused ? "0 10px 24px rgba(0,0,0,0.25)" : "0 4px 8px rgba(0,0,0,0.1)", padding: 12, backgroundColor: "#fff", zIndex: focused ? 20 : 1 }}
+        style={{
+          cursor: "pointer",
+          borderRadius: 12,
+          boxShadow: focused ? "0 10px 24px rgba(0,0,0,0.25)" : "0 4px 8px rgba(0,0,0,0.1)",
+          padding: 12,
+          backgroundColor: "#fff",
+          zIndex: focused ? 20 : 1,
+          // If focused, let size be auto/larger to fit content. If not focused, keep fixed size (defined in CSS or overridden here if needed)
+          width: focused ? "auto" : "200px",
+          height: focused ? "auto" : "120px",
+          maxWidth: focused ? "90vw" : "200px",
+          maxHeight: focused ? "80vh" : "120px",
+          overflow: focused ? "auto" : "hidden",
+        }}
       >
-        <div className="eye-container" style={{ display: "flex", justifyContent: "center", marginBottom: 8 }}>
-          <Eye tagColor={eyeColor} shape={eyeShape} isAngry={isAngry} focused={focused} />
-          <Eye tagColor={eyeColor} shape={eyeShape} isAngry={isAngry} focused={focused} />
-        </div>
         <div className="moya-content">
-          <div className="moya-text" style={{ marginBottom: 10 }}>{moya.content}</div>
+          <div
+            className="moya-text"
+            style={{
+              marginBottom: 10,
+              // Line clamp for non-focused state
+              display: "-webkit-box",
+              WebkitBoxOrient: "vertical",
+              WebkitLineClamp: focused ? "unset" : 3, // clamp to 3 lines (approx fits in 120px card)
+              overflow: "hidden",
+            }}
+          >
+            {moya.content}
+          </div>
           <div className="moya-meta" style={{ fontSize: 12, color: "#666", display: "flex", justifyContent: "space-between" }}>
-            <div className="moya-number">#{index + 1}</div>
+            {/* Number removed as requested */}
             <div className="moya-username">@{moya.username}</div>
           </div>
           {isOwnPost && (
@@ -80,7 +78,7 @@ export default function MoyaCard({ moya, index, isOwnPost, onEdit, onDelete, onD
         </div>
       </motion.div>
 
-      
+
     </>
   );
 }
