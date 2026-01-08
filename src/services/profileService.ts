@@ -8,12 +8,12 @@ export class ProfileService {
       .select('*')
       .eq('username', username)
       .single()
-    
+
     if (error) {
       console.error('Error fetching profile:', error)
       return null
     }
-    
+
     return data
   }
 
@@ -21,18 +21,18 @@ export class ProfileService {
   static async upsertProfile(profile: Partial<UserProfile>): Promise<UserProfile> {
     const { data, error } = await supabase
       .from('user_profiles')
-      .upsert(profile, { 
+      .upsert(profile, {
         onConflict: 'username',
-        ignoreDuplicates: false 
+        ignoreDuplicates: false
       })
       .select()
       .single()
-    
+
     if (error) {
       console.error('Error upserting profile:', error)
       throw error
     }
-    
+
     return data
   }
 
@@ -44,12 +44,12 @@ export class ProfileService {
       .eq('username', username)
       .select()
       .single()
-    
+
     if (error) {
       console.error('Error updating profile:', error)
       throw error
     }
-    
+
     return data
   }
 
@@ -60,12 +60,12 @@ export class ProfileService {
       .select('*')
       .contains('skills', [skill])
       .order('created_at', { ascending: false })
-    
+
     if (error) {
       console.error('Error searching profiles by skill:', error)
       return []
     }
-    
+
     return data || []
   }
 
@@ -76,12 +76,12 @@ export class ProfileService {
       .select('*')
       .eq('kosen_name', kosenName)
       .order('created_at', { ascending: false })
-    
+
     if (error) {
       console.error('Error searching profiles by kosen:', error)
       return []
     }
-    
+
     return data || []
   }
 
@@ -91,12 +91,30 @@ export class ProfileService {
       .from('user_profiles')
       .select('*')
       .order('created_at', { ascending: false })
-    
+
     if (error) {
       console.error('Error fetching all profiles:', error)
       return []
     }
-    
+
+    return data || []
+  }
+
+  // キーワードでプロフィールを検索
+  static async searchProfiles(keyword: string): Promise<UserProfile[]> {
+    if (!keyword.trim()) return []
+
+    const { data, error } = await supabase
+      .from('user_profiles')
+      .select('*')
+      .or(`nickname.ilike.%${keyword}%,bio.ilike.%${keyword}%,kosen_name.ilike.%${keyword}%`)
+      .order('created_at', { ascending: false })
+
+    if (error) {
+      console.error('Error searching profiles:', error)
+      return []
+    }
+
     return data || []
   }
 }

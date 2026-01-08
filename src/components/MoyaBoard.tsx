@@ -36,15 +36,7 @@ export default function MoyaBoard({ username, onNavigateToProfile, onNavigateToM
   ] as const;
   const [selectedFeeling, setSelectedFeeling] = useState<string>("");
   const [selectedKind, setSelectedKind] = useState<string>("");
-  const handleEmpathy = async (id: string) => {
-    try {
-      const updated = await MoyaService.addEmpathy(id);
-      setMoyas((prev) => prev.map((m) => (m.id === id ? updated : m)));
-    } catch (e) {
-      console.error(e);
-      alert("共感の送信に失敗しました");
-    }
-  };
+
 
   const composeTag = (feeling?: string, kind?: string) => {
     const f = feeling && feeling.trim() ? `気持ち:${feeling.trim()}` : "";
@@ -170,7 +162,7 @@ export default function MoyaBoard({ username, onNavigateToProfile, onNavigateToM
     container.scrollTo({ left: desiredScrollLeft, top: desiredScrollTop, behavior: 'smooth' });
   };
 
-  
+
 
   return (
     <div className="moya-board">
@@ -300,13 +292,7 @@ export default function MoyaBoard({ username, onNavigateToProfile, onNavigateToM
                       onDoubleClick={() => setFocusedId(null)}
                       focused
                     />
-                    <button
-                      className="empathy-button"
-                      onClick={(e) => { e.stopPropagation(); handleEmpathy(target.id); }}
-                      style={{ marginTop: 8, padding: "10px 18px", borderRadius: 9999, border: "2px solid #000", background: "#fff", cursor: "pointer" }}
-                    >
-                      共感する {typeof target.empathy_count === 'number' ? `(${target.empathy_count})` : ''}
-                    </button>
+
                     <div style={{ marginTop: 8, width: "min(640px, 92vw)" }}>
                       <div style={{ fontWeight: 600, marginBottom: 8 }}>アドバイス・コメント</div>
                       <div style={{ display: "flex", gap: 8 }}>
